@@ -31,6 +31,11 @@ void draw(){
     if (passedRight || passedLeft){
       movingBrick = new Brick(floorY - 25, layers);
     }
+
+    // Challenge 1: check overlap after both objects have moved.
+    movingBrick.touchingPlayer = movingBrick.touches(player);
+    // TODO: distinguish landing on top from hitting the side.
+    // TODO: stop the brick on landing and make the player fall on a side hit.
   }
 
   background(150, 210, 245);

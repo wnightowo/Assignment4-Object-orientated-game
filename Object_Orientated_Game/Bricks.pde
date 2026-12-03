@@ -4,6 +4,7 @@ class Brick
   float w = 150;
   float h = 25;
   float speedX;
+  boolean touchingPlayer = false;
 
   Brick(float y, int layerCount)
   {
@@ -36,10 +37,32 @@ class Brick
     speedX = 0;
   }
 
-  
+  boolean touches(Player p){
+    // First check the left and right edges.
+    float playerLeft = p.position.x;
+    float playerRight = p.position.x + p.w;
+    float brickLeft = position.x;
+    float brickRight = position.x + w;
+
+    boolean overlapX = playerRight > brickLeft && playerLeft < brickRight;
+
+    // Then check the top and bottom edges.
+    float playerTop = p.position.y;
+    float playerBottom = p.position.y + p.h;
+    float brickTop = position.y;
+    float brickBottom = position.y + h;
+
+    boolean overlapY = playerBottom > brickTop && playerTop < brickBottom;
+
+    return overlapX && overlapY;
+  }
 
   void display(){
     fill(185, 95, 80);
+    // Temporary visual check for the first part of collision detection.
+    if (touchingPlayer){
+      fill(255, 80, 80);
+    }
     stroke(130, 65, 55);
     rect(position.x, position.y, w, h);
     noStroke();
