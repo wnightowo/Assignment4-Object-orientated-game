@@ -17,7 +17,7 @@ class Player
 
   void move(){
     // Stop updating once the player has fallen out of view.
-    if (falling && position.y > height){
+    if (falling && position.y + cameraY > height){
       return;
     }
     position.x += speedX;
