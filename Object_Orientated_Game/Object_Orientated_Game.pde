@@ -21,33 +21,7 @@ void setup(){
 
 void draw(){
   if (started){
-    // Save positions before movement to find which edge was crossed.
-    float oldBottom = player.position.y + player.h;
-    float oldBrickX = movingBrick.position.x;
-    player.move();
-    movingBrick.move();
-
-    // replace a brick after it has crossed
-    boolean passedRight = movingBrick.position.x > width;
-    boolean passedLeft = movingBrick.position.x + movingBrick.w < 0;
-    
-    if (passedRight || passedLeft){
-      movingBrick = new Brick(floorY - 25, layers);
-      oldBrickX = movingBrick.position.x;
-    }
-
-    // Challenge 1: check overlap after both objects have moved.
-    movingBrick.touchingPlayer = movingBrick.touches(player);
-    // Check the top first so a landing is not counted as a side hit.
-    // Record only the first collision for this brick during this test.
-    if (movingBrick.collisionType == 0){
-      if (movingBrick.landedOnTop(player, oldBottom)){
-        movingBrick.collisionType = 1;
-      } else if (movingBrick.hitSide(player, oldBrickX)){
-        movingBrick.collisionType = 2;
-      }
-    }
-    // TODO: stop the brick on landing and make the player fall on a side hit.
+    updateGame();
   }
 
   background(150, 210, 245);
@@ -62,7 +36,7 @@ void draw(){
   movingBrick.display();
   player.display();
 
-  // keep the layer counter at zero until collision 
+  
   fill(30);
   textSize(24);
   text("Layers: " + layers, width/2, 30);
@@ -70,9 +44,50 @@ void draw(){
   String message = "SPACE to jump";
   if (!started){
     message = "Press SPACE to start";
+  } else if (player.falling){
+    message = "Game over";
   }
   textSize(18);
   text(message, width/2, 65);
+}
+
+void updateGame(){
+    // Save positions before movement to find which edge was crossed
+    float oldBottom = player.position.y + player.h;
+    float oldBrickX = movingBrick.position.x;
+    player.move();
+
+    // After a side hit, only animate the player's fall
+    if (player.falling){
+      return;
+    }
+    movingBrick.move();
+
+    // replace a brick after it has crossed
+    boolean passedRight = movingBrick.position.x > width;
+    boolean passedLeft = movingBrick.position.x + movingBrick.w < 0;
+    
+    if (passedRight || passedLeft){
+      movingBrick = new Brick(floorY - 25, layers);
+      oldBrickX = movingBrick.position.x;
+    }
+
+    // Challenge 1: check overlap after both objects have moved.
+    movingBrick.touchingPlayer = movingBrick.touches(player);
+    // Check top first so landing is not counted as side hit
+    // stopped brick remains as the player's standing surface
+    if (movingBrick.collisionType == 0){
+      if (movingBrick.landedOnTop(player, oldBottom)){
+        movingBrick.collisionType = 1;
+        movingBrick.stop();
+        player.land(movingBrick.position.y);
+        layers += 1;
+      } else if (movingBrick.hitSide(player, oldBrickX)){
+        movingBrick.collisionType = 2;
+        player.startFall(movingBrick.speedX);
+        movingBrick.stop();
+      }
+    }
 }
 
 void keyPressed(){

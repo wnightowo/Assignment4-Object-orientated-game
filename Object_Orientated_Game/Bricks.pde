@@ -52,7 +52,7 @@ class Brick
   }
 
   boolean hitSide(Player p, float oldBrickX){
-    // The player does not move sideways in this version.
+    //  player does not move sideways 
     float playerLeft = p.position.x;
     float playerRight = p.position.x + p.w;
     float oldBrickRight = oldBrickX + w;
@@ -66,7 +66,7 @@ class Brick
   }
 
   boolean touches(Player p){
-    // First check the left and right edges.
+    // check the left and right edges
     float playerLeft = p.position.x;
     float playerRight = p.position.x + p.w;
     float brickLeft = position.x;
@@ -74,7 +74,7 @@ class Brick
 
     boolean overlapX = playerRight > brickLeft && playerLeft < brickRight;
 
-    // Then check the top and bottom edges.
+    // check the top and bottom edges
     float playerTop = p.position.y;
     float playerBottom = p.position.y + p.h;
     float brickTop = position.y;
@@ -87,16 +87,6 @@ class Brick
 
   void display(){
     fill(185, 95, 80);
-    // Orange shows overlap that has not been classified yet.
-    if (touchingPlayer){
-      fill(255, 180, 60);
-    }
-    // Keep the first result visible until this brick leaves the screen.
-    if (collisionType == 1){
-      fill(80, 200, 110);
-    } else if (collisionType == 2){
-      fill(255, 80, 80);
-    }
     stroke(130, 65, 55);
     rect(position.x, position.y, w, h);
     noStroke();
