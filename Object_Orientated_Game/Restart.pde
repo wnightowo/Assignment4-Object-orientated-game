@@ -23,7 +23,25 @@ class Restart
 
   void click(){
     if (mouseInside()){
-      // TODO: reset the player, bricks, layers and camera.
+      resetGame();
     }
+  }
+
+  void resetGame(){
+    // reset the scene and score to their starting values.
+    floorY = 340;
+    cameraY = 0;
+    layers = 0;
+
+    // remove old stack and create a new player
+    bricks.clear();
+    player = new Player(185, floorY - 56);
+
+    // Create first brick using the new player's standing height.
+    createBrick();
+
+    // release space before jumping again.
+    spaceHeld = keyPressed && key == ' ';
+    started = true;
   }
 }
