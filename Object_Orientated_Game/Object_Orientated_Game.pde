@@ -23,7 +23,7 @@ void setup(){
 }
 
 void createBrick(){
-  // Place the new brick one layer above current standing surface
+  // Place new brick one layer above current standing surface
   float nextBrickY = player.standingY - 25;
   movingBrick = new Brick(nextBrickY, layers);
 }
@@ -60,25 +60,15 @@ void draw(){
   textSize(24);
   text("Layers: " + layers, width/2, 30);
 
-  String message = "SPACE to jump";
-  float messageX = width/2;
-  float messageY = 65;
-  if (!started){
-    message = "Press SPACE to start";
-  } else if (player.falling){
-    message = "Game over";
-  }
-
-  // Show button after falling animation has finished.
+  // Show button after falling animation
   if (player.falling && player.position.y + cameraY > height){
     restartButton.display();
-    message = "RESTART";
-    messageX = restartButton.x + restartButton.w/2;
-    messageY = restartButton.y + restartButton.h/2;
+    float messageX = restartButton.x + restartButton.w/2;
+    float messageY = restartButton.y + restartButton.h/2;
+    fill(30);
+    textSize(18);
+    text("RESTART", messageX, messageY);
   }
-  fill(30);
-  textSize(18);
-  text(message, messageX, messageY);
 }
 
 void updateGame(){
