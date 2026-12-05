@@ -1,9 +1,10 @@
 
 Player player;
 Brick movingBrick;
-ArrayList<Brick> bricks; // reserved for the later stacking
+ArrayList<Brick> bricks; // All the bricks the player has landed on.
 
 float floorY = 340;
+float cameraY = 0; // Drawing offset. World positions stay unchanged.
 int layers =0;
 boolean started = false;
 boolean spaceHeld = false;
@@ -14,43 +15,27 @@ void setup(){
   textAlign(CENTER, CENTER);
   bricks = new ArrayList<Brick>();
   player = new Player(185, floorY - 56);
-  movingBrick = new Brick(floorY - 25, layers);
+  createBrick();
   println("SPACE: start/jump");
   println("Jump on top of bricks, avoid getting pushed off");
 }
 
+void createBrick(){
+  // Place the new brick one layer above the current standing surface.
+  float nextBrickY = player.standingY - 25;
+  movingBrick = new Brick(nextBrickY, layers);
+}
+
 void draw(){
   if (started){
-    // Save positions before movement to find which edge was crossed.
-    float oldBottom = player.position.y + player.h;
-    float oldBrickX = movingBrick.position.x;
-    player.move();
-    movingBrick.move();
-
-    // replace a brick after it has crossed
-    boolean passedRight = movingBrick.position.x > width;
-    boolean passedLeft = movingBrick.position.x + movingBrick.w < 0;
-    
-    if (passedRight || passedLeft){
-      movingBrick = new Brick(floorY - 25, layers);
-      oldBrickX = movingBrick.position.x;
-    }
-
-    // Challenge 1: check overlap after both objects have moved.
-    movingBrick.touchingPlayer = movingBrick.touches(player);
-    // Check the top first so a landing is not counted as a side hit.
-    // Record only the first collision for this brick during this test.
-    if (movingBrick.collisionType == 0){
-      if (movingBrick.landedOnTop(player, oldBottom)){
-        movingBrick.collisionType = 1;
-      } else if (movingBrick.hitSide(player, oldBrickX)){
-        movingBrick.collisionType = 2;
-      }
-    }
-    // TODO: stop the brick on landing and make the player fall on a side hit.
+    updateGame();
   }
 
   background(150, 210, 245);
+
+  // Move the whole scene together including ground and old bricks
+  pushMatrix();
+  translate(0, cameraY);
 
   // background and ground.
   fill(255);
@@ -59,10 +44,16 @@ void draw(){
   fill(90, 150, 100);
   rect(0, floorY, width, height -floorY);
 
+  // stopped bricks are drawn but never moved again
+  for (int i = 0; i < bricks.size(); i++){
+    Brick stoppedBrick = bricks.get(i);
+    stoppedBrick.display();
+  }
   movingBrick.display();
   player.display();
+  popMatrix();
 
-  // keep the layer counter at zero until collision 
+  // text is outside the camera transformation
   fill(30);
   textSize(24);
   text("Layers: " + layers, width/2, 30);
@@ -70,9 +61,58 @@ void draw(){
   String message = "SPACE to jump";
   if (!started){
     message = "Press SPACE to start";
+  } else if (player.falling){
+    message = "Game over";
   }
   textSize(18);
   text(message, width/2, 65);
+}
+
+void updateGame(){
+    // Save positions before movement to find which edge was crossed
+    float oldBottom = player.position.y + player.h;
+    float oldBrickX = movingBrick.position.x;
+    player.move();
+
+    // After a side hit, only animate the player's fall
+    if (player.falling){
+      return;
+    }
+    movingBrick.move();
+
+    // replace a brick after it has crossed
+    boolean passedRight = movingBrick.position.x > width;
+    boolean passedLeft = movingBrick.position.x + movingBrick.w < 0;
+    
+    if (passedRight || passedLeft){
+      createBrick();
+      oldBrickX = movingBrick.position.x;
+    }
+
+    // Challenge 1: check overlap after both objects have moved.
+    movingBrick.touchingPlayer = movingBrick.touches(player);
+    // Check top first so landing is not counted as side hit
+    // stopped brick remains as player's standing surface
+    if (movingBrick.collisionType == 0){
+      if (movingBrick.landedOnTop(player, oldBottom)){
+        movingBrick.collisionType = 1;
+        movingBrick.stop();
+        player.land(movingBrick.position.y);
+        bricks.add(movingBrick);
+        layers += 1;
+        createBrick();
+      } else if (movingBrick.hitSide(player, oldBrickX)){
+        movingBrick.collisionType = 2;
+        player.startFall(movingBrick.speedX);
+        movingBrick.stop();
+      }
+    }
+
+    // follow upward, keep camera still while player falls.
+    float playerScreenY = player.position.y + cameraY;
+    if (!player.falling && playerScreenY < 150){
+      cameraY = 150 - player.position.y;
+    }
 }
 
 void keyPressed(){
