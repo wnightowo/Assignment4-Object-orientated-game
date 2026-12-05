@@ -1,10 +1,11 @@
 
 Player player;
 Brick movingBrick;
+Restart restartButton;
 ArrayList<Brick> bricks; // All the bricks the player has landed on.
 
 float floorY = 340;
-float cameraY = 0; // Drawing offset. World positions stay unchanged.
+float cameraY = 0; // Drawing offset, world positions stay unchanged.
 int layers =0;
 boolean started = false;
 boolean spaceHeld = false;
@@ -14,6 +15,7 @@ void setup(){
   noStroke();
   textAlign(CENTER, CENTER);
   bricks = new ArrayList<Brick>();
+  restartButton = new Restart();
   player = new Player(185, floorY - 56);
   createBrick();
   println("SPACE: start/jump");
@@ -21,7 +23,7 @@ void setup(){
 }
 
 void createBrick(){
-  // Place the new brick one layer above the current standing surface.
+  // Place the new brick one layer above current standing surface
   float nextBrickY = player.standingY - 25;
   movingBrick = new Brick(nextBrickY, layers);
 }
@@ -59,13 +61,24 @@ void draw(){
   text("Layers: " + layers, width/2, 30);
 
   String message = "SPACE to jump";
+  float messageX = width/2;
+  float messageY = 65;
   if (!started){
     message = "Press SPACE to start";
   } else if (player.falling){
     message = "Game over";
   }
+
+  // Show button after falling animation has finished.
+  if (player.falling && player.position.y + cameraY > height){
+    restartButton.display();
+    message = "RESTART";
+    messageX = restartButton.x + restartButton.w/2;
+    messageY = restartButton.y + restartButton.h/2;
+  }
+  fill(30);
   textSize(18);
-  text(message, width/2, 65);
+  text(message, messageX, messageY);
 }
 
 void updateGame(){
@@ -74,7 +87,7 @@ void updateGame(){
     float oldBrickX = movingBrick.position.x;
     player.move();
 
-    // After a side hit, only animate the player's fall
+    // animate player's fall
     if (player.falling){
       return;
     }
@@ -89,7 +102,6 @@ void updateGame(){
       oldBrickX = movingBrick.position.x;
     }
 
-    // Challenge 1: check overlap after both objects have moved.
     movingBrick.touchingPlayer = movingBrick.touches(player);
     // Check top first so landing is not counted as side hit
     // stopped brick remains as player's standing surface
@@ -132,5 +144,12 @@ void keyReleased(){
   if (key == ' '){
     spaceHeld = false;
     
+  }
+}
+
+void mousePressed(){
+  // ignore clicks before game ends
+  if (player.falling && player.position.y + cameraY > height){
+    restartButton.click();
   }
 }
