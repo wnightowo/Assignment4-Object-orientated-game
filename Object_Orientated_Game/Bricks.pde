@@ -4,15 +4,11 @@ class Brick
   float w = 150;
   float h = 25;
   float speedX;
-  boolean touchingPlayer = false;
-  int collisionType = 0; // 0 = none, 1 = top, 2 = side
 
   Brick(float y, int layerCount)
   {
     // speed is chosen when this brick is created
-    float startingSpeed = 3;
-    float extraSpeed = layerCount * 0.2;
-    float speed = startingSpeed + extraSpeed;
+    float speed = 3 + layerCount * 0.2;
 
     // Limit the speed 
     if (speed > 7){

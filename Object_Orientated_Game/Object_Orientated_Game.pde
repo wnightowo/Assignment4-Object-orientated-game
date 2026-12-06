@@ -19,7 +19,7 @@ void setup(){
   player = new Player(185, floorY - 56);
   createBrick();
   println("SPACE: start/jump");
-  println("Jump on top of bricks, avoid getting pushed off");
+  println("Jump on top of bricks, avoid being pushed off");
 }
 
 void createBrick(){
@@ -55,13 +55,13 @@ void draw(){
   player.display();
   popMatrix();
 
-  // text is outside the camera transformation
+  // text is outside camera transformation
   fill(30);
   textSize(24);
   text("Layers: " + layers, width/2, 30);
 
   // Show button after falling animation
-  if (player.falling && player.position.y + cameraY > height){
+  if (player.hasFallenOffScreen()){
     restartButton.display();
     float messageX = restartButton.x + restartButton.w/2;
     float messageY = restartButton.y + restartButton.h/2;
@@ -92,22 +92,17 @@ void updateGame(){
       oldBrickX = movingBrick.position.x;
     }
 
-    movingBrick.touchingPlayer = movingBrick.touches(player);
     // Check top first so landing is not counted as side hit
     // stopped brick remains as player's standing surface
-    if (movingBrick.collisionType == 0){
-      if (movingBrick.landedOnTop(player, oldBottom)){
-        movingBrick.collisionType = 1;
-        movingBrick.stop();
-        player.land(movingBrick.position.y);
-        bricks.add(movingBrick);
-        layers += 1;
-        createBrick();
-      } else if (movingBrick.hitSide(player, oldBrickX)){
-        movingBrick.collisionType = 2;
-        player.startFall(movingBrick.speedX);
-        movingBrick.stop();
-      }
+    if (movingBrick.landedOnTop(player, oldBottom)){
+      movingBrick.stop();
+      player.land(movingBrick.position.y);
+      bricks.add(movingBrick);
+      layers += 1;
+      createBrick();
+    } else if (movingBrick.hitSide(player, oldBrickX)){
+      player.startFall(movingBrick.speedX);
+      movingBrick.stop();
     }
 
     // follow upward, keep camera still while player falls.
@@ -139,7 +134,7 @@ void keyReleased(){
 
 void mousePressed(){
   // ignore clicks before game ends
-  if (player.falling && player.position.y + cameraY > height){
+  if (player.hasFallenOffScreen()){
     restartButton.click();
   }
 }

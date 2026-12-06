@@ -15,9 +15,13 @@ class Player
     standingY = y + h;
   }
 
+  boolean hasFallenOffScreen(){
+    return falling && position.y + cameraY > height;
+  }
+
   void move(){
-    // Stop updating once the player has fallen out of view.
-    if (falling && position.y + cameraY > height){
+    // Stop updating once player has fallen out of view.
+    if (hasFallenOffScreen()){
       return;
     }
     position.x += speedX;
@@ -61,7 +65,7 @@ class Player
     speedY = 0;
     squashFrames = 0;
 
-    // brick pushes the player in its own direction.
+    // brick pushes player in its own direction.
     if (brickSpeed > 0){
       speedX = 4;
     } else {

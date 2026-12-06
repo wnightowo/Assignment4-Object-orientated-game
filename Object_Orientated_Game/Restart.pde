@@ -6,7 +6,7 @@ class Restart
   float h = 50;
 
   boolean mouseInside(){
-    //check if mouse is hovering in the button
+    //check if mouse is hovering in button
     boolean insideX = mouseX >= x && mouseX <= x + w;
     boolean insideY = mouseY >= y && mouseY <= y + h;
     return insideX && insideY;
@@ -28,7 +28,7 @@ class Restart
   }
 
   void resetGame(){
-    // reset the scene and score to their starting values.
+    // reset scene and score to starting values.
     floorY = 340;
     cameraY = 0;
     layers = 0;
@@ -37,7 +37,7 @@ class Restart
     bricks.clear();
     player = new Player(185, floorY - 56);
 
-    // Create first brick using the new player's standing height.
+    // Create first brick using new player's standing height.
     createBrick();
 
     // release space before jumping again.
